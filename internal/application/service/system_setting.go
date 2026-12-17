@@ -350,7 +350,7 @@ var registry = map[string]settingSpec{
 type systemSettingService struct {
 	repo  interfaces.SystemSettingRepository
 	audit interfaces.AuditLogService
-	rdb   *redis.Client // may be nil in lite mode
+	rdb   redis.UniversalClient // may be nil in lite mode
 	cfg   *config.Config
 
 	// instanceID disambiguates this replica from its peers in the
@@ -383,7 +383,7 @@ type systemSettingService struct {
 func NewSystemSettingService(
 	repo interfaces.SystemSettingRepository,
 	audit interfaces.AuditLogService,
-	rdb *redis.Client,
+	rdb redis.UniversalClient,
 	cfg *config.Config,
 ) interfaces.SystemSettingService {
 	s := &systemSettingService{

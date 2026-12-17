@@ -29,6 +29,7 @@ import (
 	"github.com/neo4j/neo4j-go-driver/v6/neo4j"
 	"github.com/panjf2000/ants/v2"
 	"github.com/qdrant/go-client/qdrant"
+	"github.com/hibiken/asynq"
 	"github.com/redis/go-redis/v9"
 	"go.uber.org/dig"
 	"google.golang.org/grpc"
@@ -337,7 +338,8 @@ func BuildContainer(container *dig.Container) *dig.Container {
 	// SessionService is passed as parameter to CreateAgentEngine method when creating AgentService
 	logger.Debugf(ctx, "[Container] Registering event bus and agent service...")
 	must(container.Provide(event.NewEventBus))
-	// KEEP-RT-04: Cluster may be UniversalClient; Gate still wants *redis.Client when available
+	// KEEP-RT-04: optional *redis.Client unwrap for residual standalone-only deps.
+	// Cluster mode yields nil here; hot paths should take UniversalClient instead.
 	must(container.Provide(func(rdb redis.UniversalClient) *redis.Client {
 		if c, ok := rdb.(*redis.Client); ok {
 			return c
@@ -346,7 +348,7 @@ func BuildContainer(container *dig.Container) *dig.Container {
 	}))
 	// UP-SBX-01
 	must(container.Provide(service.NewSessionSandboxPinner))
-	must(container.Provide(func(cfg *config.Config, s interfaces.MCPToolApprovalService, rdb *redis.Client) *approval.Gate {
+	must(container.Provide(func(cfg *config.Config, s interfaces.MCPToolApprovalService, rdb redis.UniversalClient) *approval.Gate {
 		return approval.NewGate(cfg, &approval.Adapter{Svc: s}, rdb)
 	}))
 	// Expose Gate as MCPApproval interface so AgentService and others can depend on the abstraction.
@@ -492,6 +494,8 @@ func BuildContainer(container *dig.Container) *dig.Container {
 		// dispatches inline goroutines that the checkpoint-based abort
 		// already handles.
 		must(container.Provide(router.NewNoopTaskInspector))
+		// Lite has no asynq; wiki ingest still depends on *asynq.Inspector (nil-safe).
+		must(container.Provide(func() *asynq.Inspector { return nil }))
 		// Even without Redis, background ingestion/enrichment can burst the
 		// worker pool against one provider, so install an in-process governor.
 		must(container.Invoke(registerLiteModelConcurrencyLimiter))
@@ -795,7 +799,7 @@ func resolveModelMaxConcurrency(ss interfaces.SystemSettingService) int {
 // registerModelConcurrencyLimiter builds the Redis-backed per-model background
 // concurrency governor (chat + vlm) and installs it. Only available with Redis
 // (the shared semaphore backend); Lite mode uses registerLiteModelConcurrencyLimiter.
-func registerModelConcurrencyLimiter(rdb *redis.Client, ss interfaces.SystemSettingService) {
+func registerModelConcurrencyLimiter(rdb redis.UniversalClient, ss interfaces.SystemSettingService) {
 	limit := resolveModelMaxConcurrency(ss)
 	limiter.SetGovernor(limiter.NewRedisLimiter(rdb), limit)
 	if limit <= 0 {

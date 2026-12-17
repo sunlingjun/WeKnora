@@ -873,7 +873,7 @@ func TestAuthorizeKBAccess_ForeignTenantViaPlazaMember_OK(t *testing.T) {
 	s := &knowledgeBaseService{kbShareService: share, sharedKBService: plaza}
 	kbs := []*types.KnowledgeBase{{ID: "kb-plaza", TenantID: 99}}
 	ctx := context.WithValue(ctxWithTenantForAuth(7), types.UserIDContextKey, "u-1")
-	err := s.authorizeKBAccess(ctx, kbs, 7)
+	err := s.authorizeKBAccess(ctx, kbs)
 	require.NoError(t, err, "plaza membership must authorize HybridSearch for joined shared KBs")
 }
 
@@ -888,7 +888,7 @@ func TestAuthorizeKBAccess_OpenRetrieve_SkipsShareCheck(t *testing.T) {
 		{ID: "kb-foreign", TenantID: 99},
 	}
 	ctx := types.WithOpenRetrieve(ctxWithTenantForAuth(7))
-	err := s.authorizeKBAccess(ctx, kbs, 7)
+	err := s.authorizeKBAccess(ctx, kbs)
 	require.NoError(t, err, "open retrieve must allow cross-tenant KB scope without share ACL")
 }
 

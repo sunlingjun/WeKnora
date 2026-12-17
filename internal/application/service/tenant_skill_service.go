@@ -69,7 +69,7 @@ type TenantSkillService struct {
 	installerAgents installerAgentSource
 	sessions        interfaces.SessionService
 	models          interfaces.ModelService
-	redis           *redis.Client
+	redis           redis.UniversalClient
 
 	// streams and messages are the two halves of an install transcript: the
 	// replayable event log the console tails, and the durable rows it falls
@@ -132,7 +132,7 @@ func NewTenantSkillService(
 	customAgents interfaces.CustomAgentService,
 	sessions interfaces.SessionService,
 	models interfaces.ModelService,
-	redisClient *redis.Client,
+	redisClient redis.UniversalClient,
 	streams interfaces.StreamManager,
 	messages interfaces.MessageRepository,
 	host HostSandboxManager,

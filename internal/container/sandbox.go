@@ -21,14 +21,14 @@ import (
 // newSandboxManager is deliberately disabled. Every executable backend now
 // comes from a named workspace configuration resolved at request time.
 func newSandboxManager(
-	_ *redis.Client,
+	_ redis.UniversalClient,
 	_ interfaces.SessionRepository,
 ) sandbox.Manager {
 	return sandbox.NewDisabledManager()
 }
 
 func selectSessionBindingStore(
-	redisClient *redis.Client,
+	redisClient redis.UniversalClient,
 	requireRedis bool,
 ) (sandbox.SessionSandboxBindingStore, string, error) {
 	namespace := strings.TrimSpace(os.Getenv("WEKNORA_REDIS_NAMESPACE"))
@@ -110,7 +110,7 @@ func buildGlobalSandboxConfig() *sandbox.Config {
 func newTenantSandboxResolver(
 	defaultManager sandbox.Manager,
 	loader sandbox.TenantSandboxConfigLoader,
-	redisClient *redis.Client,
+	redisClient redis.UniversalClient,
 	sessionRepo interfaces.SessionRepository,
 	bootstrapper sandbox.SessionBootstrapper,
 ) sandbox.TenantSandboxResolver {

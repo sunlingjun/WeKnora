@@ -41,7 +41,7 @@ var (
 	embedDailyLimiter     *ratelimit.Limiter
 )
 
-func embedRateLimiter(redisClient *redis.Client) *ratelimit.Limiter {
+func embedRateLimiter(redisClient redis.UniversalClient) *ratelimit.Limiter {
 	embedLimiterOnce.Do(func() {
 		embedLimiter = ratelimit.New(redisClient, embedRateLimitKeyPrefix, time.Minute, "")
 		// Local-fallback eviction; Redis keys expire via PEXPIRE in the Lua script.
@@ -51,7 +51,7 @@ func embedRateLimiter(redisClient *redis.Client) *ratelimit.Limiter {
 	return embedLimiter
 }
 
-func embedDailyRateLimiter(redisClient *redis.Client) *ratelimit.Limiter {
+func embedDailyRateLimiter(redisClient redis.UniversalClient) *ratelimit.Limiter {
 	embedDailyLimiterOnce.Do(func() {
 		embedDailyLimiter = ratelimit.New(redisClient, embedDailyRateLimitKeyPrefix, 24*time.Hour, "")
 		stopCh := make(chan struct{})
@@ -74,7 +74,7 @@ func embedGlobalPerMinute(perIP int) int {
 func EmbedAuth(
 	svc interfaces.EmbedChannelService,
 	tenantSvc interfaces.TenantService,
-	redisClient *redis.Client,
+	redisClient redis.UniversalClient,
 ) gin.HandlerFunc {
 	limiter := embedRateLimiter(redisClient)
 	dailyLimiter := embedDailyRateLimiter(redisClient)

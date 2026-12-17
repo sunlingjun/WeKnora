@@ -28,7 +28,7 @@ type SandboxDesktopLastStore interface {
 
 // NewSandboxDesktopLastStore returns a Redis-backed store, or an in-process
 // one when Redis is not configured (Lite / single-instance).
-func NewSandboxDesktopLastStore(rdb *redis.Client) SandboxDesktopLastStore {
+func NewSandboxDesktopLastStore(rdb redis.UniversalClient) SandboxDesktopLastStore {
 	if rdb != nil {
 		return &redisDesktopLastStore{client: rdb, ttl: DefaultSandboxDesktopLastTTL}
 	}

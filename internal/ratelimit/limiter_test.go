@@ -4,6 +4,8 @@ import (
 	"context"
 	"testing"
 	"time"
+
+	"github.com/redis/go-redis/v9"
 )
 
 func TestLocalLimiterAllowsWithinBudget(t *testing.T) {
@@ -37,5 +39,27 @@ func TestAllowSkipsWhenMaxZero(t *testing.T) {
 		if !l.Allow(context.Background(), "k", 0) {
 			t.Fatal("max<=0 should always allow")
 		}
+	}
+}
+
+// Typed-nil UniversalClient used to pass l.redis != nil then panic inside
+// Script.Run — the WeChat IM crash path on production.
+func TestAllowTypedNilRedisFallsBackLocal(t *testing.T) {
+	var typedNil *redis.Client
+	var asUniversal redis.UniversalClient = typedNil
+	if asUniversal == nil {
+		t.Fatal("precondition: typed-nil interface must not compare equal to nil")
+	}
+
+	l := New(asUniversal, "test:", time.Minute, "inst")
+	ctx := context.Background()
+	const max = 2
+	for i := 0; i < max; i++ {
+		if !l.Allow(ctx, "typed-nil", max) {
+			t.Fatalf("request %d should fall back to local and allow", i+1)
+		}
+	}
+	if l.Allow(ctx, "typed-nil", max) {
+		t.Fatal("over budget should still be denied via local limiter")
 	}
 }

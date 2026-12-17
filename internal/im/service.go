@@ -870,10 +870,9 @@ func NewService(
 	registry.Register(newClearCommand())
 
 	instanceID := uuid.New().String()
-	var rlRedis *redis.Client
-	if c, ok := redisClient.(*redis.Client); ok {
-		rlRedis = c
-	}
+	// Pass UniversalClient as-is. Narrowing to *redis.Client left a typed-nil
+	// when Redis was cluster/other UniversalClient implementations; ratelimit
+	// then panicked on the first IM message (WeChat long-poll HandleMessage).
 	s := &Service{
 		db:               db,
 		sessionService:   sessionService,
@@ -891,7 +890,7 @@ func NewService(
 		channels:         make(map[string]*channelState),
 		leaderRetries:    make(map[string]*leaderRetryState),
 		adapterFactories: make(map[string]AdapterFactory),
-		rateLimiter:      ratelimit.New(rlRedis, RedisKeyRateLimit, rlWindow, instanceID),
+		rateLimiter:      ratelimit.New(redisClient, RedisKeyRateLimit, rlWindow, instanceID),
 		rateLimitMax:     rlMax,
 		redis:            redisClient,
 		instanceID:       instanceID,

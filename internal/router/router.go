@@ -239,7 +239,7 @@ func NewRouter(params RouterParams) *gin.Engine {
 		params.EmbedChannelHandler,
 		params.EmbedChannelService,
 		params.TenantService,
-		singleRedisClient(params.RedisClient),
+		params.RedisClient,
 		params.FileService,
 		params.StorageBackendResolver,
 		params.ResourceCatalog,
@@ -412,11 +412,3 @@ func trustedProxies() []string {
 	return proxies
 }
 
-// singleRedisClient unwraps a standalone *redis.Client from UniversalClient for
-// components (embed rate limiter) that require the concrete type.
-func singleRedisClient(rdb redis.UniversalClient) *redis.Client {
-	if c, ok := rdb.(*redis.Client); ok {
-		return c
-	}
-	return nil
-}

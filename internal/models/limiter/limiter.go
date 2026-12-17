@@ -98,7 +98,7 @@ return 0
 `)
 
 type redisLimiter struct {
-	rdb          *redis.Client
+	rdb          redis.UniversalClient
 	ttl          time.Duration
 	pollInterval time.Duration
 	tracked      sync.Map // model ID -> *trackedSemaphore
@@ -106,7 +106,7 @@ type redisLimiter struct {
 
 // NewRedisLimiter builds a distributed limiter backed by rdb. A nil client
 // yields a limiter that always fails open.
-func NewRedisLimiter(rdb *redis.Client) ModelConcurrencyLimiter {
+func NewRedisLimiter(rdb redis.UniversalClient) ModelConcurrencyLimiter {
 	return &redisLimiter{
 		rdb:          rdb,
 		ttl:          defaultLeaseTTL,

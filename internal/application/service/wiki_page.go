@@ -50,7 +50,7 @@ type wikiPageService struct {
 	kbService       interfaces.KnowledgeBaseService
 	kbShareService  interfaces.KBShareService
 	taskPendingRepo interfaces.TaskPendingOpsRepository
-	redisClient     *redis.Client
+	redisClient     redis.UniversalClient
 }
 
 const maxWikiSearchKnowledgeBases = 32
@@ -61,7 +61,7 @@ func NewWikiPageService(
 	chunkRepo interfaces.ChunkRepository,
 	kbService interfaces.KnowledgeBaseService,
 	taskPendingRepo interfaces.TaskPendingOpsRepository,
-	redisClient *redis.Client,
+	redisClient redis.UniversalClient,
 	kbShareService interfaces.KBShareService,
 ) interfaces.WikiPageService {
 	return &wikiPageService{

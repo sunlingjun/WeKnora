@@ -63,7 +63,7 @@ type SandboxDesktopTicketStore interface {
 // Lite mode has no REDIS_ADDR and runs one process, so a process-local store
 // is correct there. In a multi-replica deployment without Redis the ticket
 // would be minted on one replica and consumed on another, so this logs loudly.
-func NewSandboxDesktopTicketStore(rdb *redis.Client) SandboxDesktopTicketStore {
+func NewSandboxDesktopTicketStore(rdb redis.UniversalClient) SandboxDesktopTicketStore {
 	if rdb != nil {
 		return &redisDesktopTicketStore{client: rdb, ttl: DefaultSandboxDesktopTicketTTL}
 	}

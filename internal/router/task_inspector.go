@@ -35,7 +35,7 @@ type asynqTaskInspector struct {
 // NewAsynqTaskInspector returns a TaskInspector wrapping the given
 // *asynq.Inspector. nil-safe: a nil inspector degrades to a no-op so
 // the cancel path remains usable when the inspector failed to init.
-func NewAsynqTaskInspector(inspector *asynq.Inspector, redisClient *redis.Client) interfaces.TaskInspector {
+func NewAsynqTaskInspector(inspector *asynq.Inspector, redisClient redis.UniversalClient) interfaces.TaskInspector {
 	if inspector == nil || redisClient == nil {
 		return noopTaskInspector{}
 	}

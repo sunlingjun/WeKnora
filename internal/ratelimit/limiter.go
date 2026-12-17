@@ -5,6 +5,7 @@ package ratelimit
 import (
 	"context"
 	"fmt"
+	"reflect"
 	"sync"
 	"time"
 
@@ -44,6 +45,22 @@ type Limiter struct {
 	instanceID string
 }
 
+// usableRedis reports whether c can safely be used as a Redis client.
+// A typed-nil (*redis.Client)(nil) stored in UniversalClient makes c != nil
+// but panics on method calls — normalize that to "unavailable".
+func usableRedis(c redis.UniversalClient) bool {
+	if c == nil {
+		return false
+	}
+	v := reflect.ValueOf(c)
+	switch v.Kind() {
+	case reflect.Ptr, reflect.Interface, reflect.Map, reflect.Slice, reflect.Func, reflect.Chan:
+		return !v.IsNil()
+	default:
+		return true
+	}
+}
+
 // New constructs a limiter. keyPrefix should include a trailing delimiter
 // (e.g. "embed:ratelimit:"). When redis is nil, only the local fallback runs.
 func New(redisClient redis.UniversalClient, keyPrefix string, window time.Duration, instanceID string) *Limiter {
@@ -52,6 +69,9 @@ func New(redisClient redis.UniversalClient, keyPrefix string, window time.Durati
 	}
 	if instanceID == "" {
 		instanceID = uuid.New().String()
+	}
+	if !usableRedis(redisClient) {
+		redisClient = nil
 	}
 	return &Limiter{
 		redis:      redisClient,
@@ -67,7 +87,7 @@ func (l *Limiter) Allow(ctx context.Context, key string, max int) bool {
 	if max <= 0 {
 		return true
 	}
-	if l.redis != nil {
+	if usableRedis(l.redis) {
 		allowed, err := l.redisAllow(ctx, key, max)
 		if err == nil {
 			return allowed

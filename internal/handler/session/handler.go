@@ -61,7 +61,7 @@ type Handler struct {
 	desktopLast     service.SandboxDesktopLastStore
 	// redis backs the distributed desktop slot. Nil in Lite mode, where the
 	// in-process limiter is the correct degradation.
-	redis *redis.Client
+	redis redis.UniversalClient
 	// forkService branches a session at a chosen user message. May be nil in
 	// deployments where fork is not wired; ForkSession checks.
 	forkService sessionForker
@@ -104,7 +104,7 @@ func NewHandler(
 	desktopService *service.SandboxDesktopService,
 	desktopTickets service.SandboxDesktopTicketStore,
 	desktopLast service.SandboxDesktopLastStore,
-	rdb *redis.Client,
+	rdb redis.UniversalClient,
 	forkService *service.SessionForkService,
 	rewindService *service.SessionRewindService,
 	approvedProjectDirs HostProjectDirsLoader,

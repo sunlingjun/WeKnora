@@ -139,7 +139,7 @@ type Gate struct {
 	pending   map[string]*waiter
 	checker   Checker
 	timeout   time.Duration
-	rdb       *redis.Client // optional; nil disables cross-instance fan-out
+	rdb       redis.UniversalClient // optional; nil disables cross-instance fan-out
 	failClose bool          // when true, NeedsApproval errors block (require approval) instead of skip
 }
 
@@ -188,7 +188,7 @@ var (
 
 // NewGate builds a gate. checker may be nil (disables gating). cfg may be nil
 // (defaults apply). rdb may be nil (single-instance mode).
-func NewGate(cfg *config.Config, checker Checker, rdb *redis.Client) *Gate {
+func NewGate(cfg *config.Config, checker Checker, rdb redis.UniversalClient) *Gate {
 	timeout := 10 * time.Minute
 	if cfg != nil && cfg.Agent != nil && cfg.Agent.ToolApprovalTimeoutSeconds > 0 {
 		timeout = time.Duration(cfg.Agent.ToolApprovalTimeoutSeconds) * time.Second

@@ -225,7 +225,7 @@ func RegisterEmbedPublicRoutes(
 	embedHandler *handler.EmbedChannelHandler,
 	embedService interfaces.EmbedChannelService,
 	tenantService interfaces.TenantService,
-	redisClient *redis.Client,
+	redisClient redis.UniversalClient,
 	fileService interfaces.FileService,
 	storageResolver interfaces.StorageBackendResolver,
 	resourceCatalogs ...interfaces.ResourceCatalog,

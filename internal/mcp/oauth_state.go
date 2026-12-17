@@ -39,7 +39,7 @@ type OAuthState struct {
 // available (so the callback can land on any backend replica); falls back to
 // a TTL in-memory map for single-instance / Lite deployments.
 type oauthStateStore struct {
-	rdb *redis.Client
+	rdb redis.UniversalClient
 
 	mu       sync.Mutex
 	mem      map[string]memStateEntry
@@ -67,7 +67,7 @@ type memAttemptEntry struct {
 	expiresAt time.Time
 }
 
-func newOAuthStateStore(rdb *redis.Client) *oauthStateStore {
+func newOAuthStateStore(rdb redis.UniversalClient) *oauthStateStore {
 	s := &oauthStateStore{
 		rdb:      rdb,
 		mem:      make(map[string]memStateEntry),

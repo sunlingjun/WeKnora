@@ -41,7 +41,7 @@ type OAuthManager struct {
 func NewOAuthManager(
 	repo interfaces.MCPOAuthRepository,
 	serviceRepo interfaces.MCPServiceRepository,
-	rdb *redis.Client,
+	rdb redis.UniversalClient,
 ) *OAuthManager {
 	return &OAuthManager{
 		repo:        repo,

@@ -89,7 +89,7 @@ type ImageMultimodalService struct {
 	ownership      retriever.TenantStoreOwnership
 	ollamaService  *ollama.OllamaService
 	taskEnqueuer   interfaces.TaskEnqueuer
-	redisClient    *redis.Client
+	redisClient    redis.UniversalClient
 	// fileSvc is the globally configured default FileService used as a fallback
 	// when the tenant-scoped storage config cannot produce a usable service
 	// (e.g. images were saved using the global MINIO_* env vars while the
@@ -117,7 +117,7 @@ func NewImageMultimodalService(
 	ownership retriever.TenantStoreOwnership,
 	ollamaService *ollama.OllamaService,
 	taskEnqueuer interfaces.TaskEnqueuer,
-	redisClient *redis.Client,
+	redisClient redis.UniversalClient,
 	fileSvc interfaces.FileService,
 	storageResolver interfaces.StorageBackendResolver,
 	resourceCatalog interfaces.ResourceCatalog,

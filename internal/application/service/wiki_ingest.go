@@ -396,7 +396,8 @@ type wikiIngestService struct {
 	audit          interfaces.AuditLogService
 	pendingRepo    interfaces.TaskPendingOpsRepository
 	deadLetterRepo interfaces.TaskDeadLetterRepository
-	redisClient    *redis.Client // nil in Lite mode (no Redis)
+	redisClient    redis.UniversalClient // nil in Lite mode (no Redis)
+	asynqInspector *asynq.Inspector      // nil in Lite mode; shared with TaskInspector
 	// spanTracker lets per-document map work surface as a
 	// postprocess.wiki subspan in the knowledge trace tree. Async
 	// batch design means we look up the parent attempt by knowledge
@@ -436,7 +437,8 @@ func NewWikiIngestService(
 	audit interfaces.AuditLogService,
 	pendingRepo interfaces.TaskPendingOpsRepository,
 	deadLetterRepo interfaces.TaskDeadLetterRepository,
-	redisClient *redis.Client,
+	redisClient redis.UniversalClient,
+	asynqInspector *asynq.Inspector,
 	spanTracker SpanTracker,
 ) interfaces.TaskHandler {
 	svc := &wikiIngestService{
@@ -451,6 +453,7 @@ func NewWikiIngestService(
 		pendingRepo:    pendingRepo,
 		deadLetterRepo: deadLetterRepo,
 		redisClient:    redisClient,
+		asynqInspector: asynqInspector,
 		spanTracker:    spanTracker,
 	}
 	return svc

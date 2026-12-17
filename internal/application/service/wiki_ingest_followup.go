@@ -79,8 +79,12 @@ func (s *wikiIngestService) reconcileFollowUpTasks(ctx context.Context, kbID str
 	if err != nil || len(entries) == 0 {
 		return err
 	}
-	// Shares the service's Redis connection; Inspector.Close must not close it.
-	inspector := asynq.NewInspectorFromRedisClient(s.redisClient)
+	// Prefer the dig-injected Inspector (same ConnOpt as TaskInspector, cluster-safe).
+	// Do not call asynq.NewInspectorFromRedisClient — that requires *redis.Client.
+	inspector := s.asynqInspector
+	if inspector == nil {
+		return nil
+	}
 	for _, entry := range entries {
 		if err := ctx.Err(); err != nil {
 			return err
